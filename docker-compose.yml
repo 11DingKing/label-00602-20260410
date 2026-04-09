@@ -1,0 +1,9 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taixudalu-backend
+    restart: unless-stopped
+    stdin_open: true
+    tty: true

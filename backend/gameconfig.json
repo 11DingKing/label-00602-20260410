@@ -1,0 +1,89 @@
+{
+  "player": {
+    "name": "玩家",
+    "health": 100,
+    "attack": 20,
+    "defense": 10
+  },
+  "enemies": [
+    {
+      "id": "forest_guard",
+      "name": "森林守卫",
+      "health": 50,
+      "attack": 15,
+      "defense": 5
+    },
+    {
+      "id": "temple_boss",
+      "name": "太虚守护者",
+      "health": 150,
+      "attack": 30,
+      "defense": 15
+    }
+  ],
+  "scenes": [
+    {
+      "id": "entrance",
+      "name": "太虚入口",
+      "description": "你站在太虚大路的入口，前方是一条神秘的道路，通往未知的世界。",
+      "options": [
+        {
+          "text": "向前探索",
+          "action": "goto:forest",
+          "message": "你沿着太虚大路向前走去..."
+        },
+        {
+          "text": "查看周围",
+          "action": "stay",
+          "message": "你仔细观察四周，发现路边有一块古老的石碑。"
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "name": "太虚森林",
+      "description": "你进入了一片神秘的太虚森林，树木高耸入云，散发着奇异的光芒。",
+      "options": [
+        {
+          "text": "深入森林",
+          "action": "goto:temple",
+          "message": "你向森林深处走去..."
+        },
+        {
+          "text": "寻找宝物",
+          "action": "battle:forest_guard",
+          "message": "你在寻找宝物时遇到了敌人！"
+        }
+      ]
+    },
+    {
+      "id": "temple",
+      "name": "太虚神殿",
+      "description": "你来到了一座宏伟的神殿，殿内散发着强大的太虚之力。",
+      "options": [
+        {
+          "text": "接受试炼",
+          "action": "battle:temple_boss",
+          "message": "你决定接受神殿的试炼！"
+        },
+        {
+          "text": "探索神殿",
+          "action": "buff:attack:10,defense:5",
+          "message": "你在神殿中发现了一本古老的秘籍，获得了新的力量！"
+        }
+      ]
+    },
+    {
+      "id": "peak",
+      "name": "太虚之巅",
+      "description": "你登上了太虚之巅，这里是太虚大路的终点，也是新的开始。",
+      "options": [
+        {
+          "text": "结束游戏",
+          "action": "end",
+          "message": "恭喜你完成了太虚大路的冒险！"
+        }
+      ]
+    }
+  ]
+}
