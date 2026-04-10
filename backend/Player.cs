@@ -1,4 +1,5 @@
 using System;
+using TaiXuDaLu.Data;
 
 namespace TaiXuDaLu
 {
@@ -50,6 +51,43 @@ namespace TaiXuDaLu
             _potionCount = 3;
 
             _logger?.LogInfo($"创建玩家: {name}, 生命值: {health}, 攻击力: {attack}, 防御力: {defense}, 药水: {_potionCount}");
+        }
+
+        public Player(PlayerSaveData saveData, ILogger? logger = null)
+        {
+            if (saveData == null)
+                throw new ArgumentNullException(nameof(saveData));
+            if (string.IsNullOrWhiteSpace(saveData.Name))
+                throw new ArgumentException("玩家名称不能为空", nameof(saveData.Name));
+
+            _logger = logger;
+            Name = saveData.Name;
+            _maxHealth = saveData.MaxHealth;
+            _health = saveData.Health;
+            _attack = saveData.Attack;
+            _defense = saveData.Defense;
+            _level = saveData.Level;
+            _experience = saveData.Experience;
+            _experienceToNextLevel = saveData.ExperienceToNextLevel;
+            _potionCount = saveData.PotionCount;
+
+            _logger?.LogInfo($"从存档恢复玩家: {saveData.Name}, 等级: {saveData.Level}, 生命值: {saveData.Health}/{saveData.MaxHealth}");
+        }
+
+        public PlayerSaveData GetSaveData()
+        {
+            return new PlayerSaveData
+            {
+                Name = Name,
+                Health = _health,
+                MaxHealth = _maxHealth,
+                Attack = _attack,
+                Defense = _defense,
+                Level = _level,
+                Experience = _experience,
+                ExperienceToNextLevel = _experienceToNextLevel,
+                PotionCount = _potionCount
+            };
         }
 
         public void TakeDamage(int damage)

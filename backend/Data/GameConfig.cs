@@ -159,7 +159,8 @@ namespace TaiXuDaLu.Data
                         Options = new List<SceneOptionConfig>
                         {
                             new() { Text = "向前探索", Action = "goto:forest", Message = "你沿着太虚大路向前走去..." },
-                            new() { Text = "查看周围", Action = "stay", Message = "你仔细观察四周，发现路边有一块古老的石碑。" }
+                            new() { Text = "查看周围", Action = "stay", Message = "你仔细观察四周，发现路边有一块古老的石碑。" },
+                            new() { Text = "保存游戏", Action = "save" }
                         }
                     },
                     new()
@@ -170,7 +171,8 @@ namespace TaiXuDaLu.Data
                         Options = new List<SceneOptionConfig>
                         {
                             new() { Text = "深入森林", Action = "goto:temple", Message = "你向森林深处走去..." },
-                            new() { Text = "寻找宝物", Action = "battle:forest_guard", Message = "你在寻找宝物时遇到了敌人！" }
+                            new() { Text = "寻找宝物", Action = "battle:forest_guard", Message = "你在寻找宝物时遇到了敌人！" },
+                            new() { Text = "保存游戏", Action = "save" }
                         }
                     },
                     new()
@@ -181,7 +183,8 @@ namespace TaiXuDaLu.Data
                         Options = new List<SceneOptionConfig>
                         {
                             new() { Text = "接受试炼", Action = "battle:temple_boss", Message = "你决定接受神殿的试炼！" },
-                            new() { Text = "探索神殿", Action = "buff:attack:10,defense:5", Message = "你在神殿中发现了一本古老的秘籍，获得了新的力量！" }
+                            new() { Text = "探索神殿", Action = "buff:attack:10,defense:5", Message = "你在神殿中发现了一本古老的秘籍，获得了新的力量！" },
+                            new() { Text = "保存游戏", Action = "save" }
                         }
                     },
                     new()
@@ -191,6 +194,7 @@ namespace TaiXuDaLu.Data
                         Description = "你登上了太虚之巅，这里是太虚大路的终点，也是新的开始。",
                         Options = new List<SceneOptionConfig>
                         {
+                            new() { Text = "保存游戏", Action = "save" },
                             new() { Text = "结束游戏", Action = "end", Message = "恭喜你完成了太虚大路的冒险！" }
                         }
                     }

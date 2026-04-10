@@ -15,6 +15,7 @@ namespace TaiXuDaLu
         private readonly ILogger? _logger;
         private Scene _currentScene;
         private bool _isRunning;
+        private string _currentSceneId;
 
         public Game(ILogger? logger = null) : this(DefaultConfigPath, logger)
         {
@@ -27,7 +28,6 @@ namespace TaiXuDaLu
 
             var config = ConfigLoader.LoadOrDefault(configPath);
             
-            // 初始化玩家
             _player = new Player(
                 config.Player.Name,
                 config.Player.Health,
@@ -36,39 +36,66 @@ namespace TaiXuDaLu
                 _logger
             );
 
-            // 初始化敌人配置
             _enemies = config.Enemies.ToDictionary(e => e.Id);
 
-            // 初始化场景
             _scenes = new Dictionary<string, Scene>();
             InitializeScenesFromConfig(config);
 
-            // 设置初始场景
             var firstSceneId = config.Scenes.FirstOrDefault()?.Id ?? "entrance";
             _currentScene = _scenes.GetValueOrDefault(firstSceneId) ?? _scenes.Values.First();
+            _currentSceneId = firstSceneId;
             _isRunning = true;
 
             _logger?.LogInfo("游戏初始化完成");
+        }
+
+        private Game(SaveData saveData, string configPath, ILogger? logger = null)
+        {
+            _logger = logger ?? new ConsoleLogger();
+            _logger?.LogInfo("从存档加载游戏: 太虚大路");
+
+            var config = ConfigLoader.LoadOrDefault(configPath);
+            
+            _player = new Player(saveData.Player, _logger);
+
+            _enemies = config.Enemies.ToDictionary(e => e.Id);
+
+            _scenes = new Dictionary<string, Scene>();
+            InitializeScenesFromConfig(config);
+
+            _currentSceneId = saveData.CurrentSceneId;
+            _currentScene = _scenes.GetValueOrDefault(_currentSceneId) ?? _scenes.Values.First();
+            _isRunning = true;
+
+            _logger?.LogInfo($"游戏从存档加载完成，当前场景: {_currentScene.Name}");
+        }
+
+        public static Game? LoadFromSave(string configPath, ILogger? logger = null)
+        {
+            var saveData = SaveManager.Load();
+            if (saveData == null)
+                return null;
+
+            return new Game(saveData, configPath, logger);
         }
 
         private void InitializeScenesFromConfig(GameConfig config)
         {
             _logger?.LogInfo("从配置文件初始化游戏场景");
 
-            // 先创建所有场景
             foreach (var sceneConfig in config.Scenes)
             {
                 var scene = new Scene(sceneConfig.Name, sceneConfig.Description, _logger);
                 _scenes[sceneConfig.Id] = scene;
             }
 
-            // 再添加选项（因为选项可能引用其他场景）
             foreach (var sceneConfig in config.Scenes)
             {
                 var scene = _scenes[sceneConfig.Id];
                 foreach (var optionConfig in sceneConfig.Options)
                 {
-                    scene.AddOption(optionConfig.Text, () => ProcessAction(optionConfig, sceneConfig.Id));
+                    var capturedSceneId = sceneConfig.Id;
+                    scene.AddOption(optionConfig.Text, () => ProcessAction(optionConfig, capturedSceneId));
                 }
             }
 
@@ -79,17 +106,16 @@ namespace TaiXuDaLu
         {
             var action = option.Action;
             
-            // 显示消息
             if (!string.IsNullOrEmpty(option.Message))
             {
                 Console.WriteLine(option.Message);
             }
 
-            // 解析动作
             if (action.StartsWith("goto:"))
             {
                 var targetId = action.Substring(5);
                 _logger?.LogInfo($"玩家选择前往: {targetId}");
+                _currentSceneId = targetId;
                 return _scenes.GetValueOrDefault(targetId) ?? _currentScene;
             }
             else if (action.StartsWith("battle:"))
@@ -101,7 +127,13 @@ namespace TaiXuDaLu
                 {
                     var enemy = new Enemy(enemyConfig.Name, enemyConfig.Health, enemyConfig.Attack, enemyConfig.Defense, _logger);
                     var nextSceneId = GetNextSceneId(currentSceneId);
-                    return StartBattle(enemy) ? _scenes.GetValueOrDefault(nextSceneId) : null;
+                    var result = StartBattle(enemy);
+                    if (result)
+                    {
+                        _currentSceneId = nextSceneId;
+                        return _scenes.GetValueOrDefault(nextSceneId);
+                    }
+                    return null;
                 }
                 return _currentScene;
             }
@@ -118,6 +150,11 @@ namespace TaiXuDaLu
                 }
                 return _currentScene;
             }
+            else if (action == "save")
+            {
+                SaveGame();
+                return _currentScene;
+            }
             else if (action == "stay")
             {
                 _logger?.LogInfo("玩家选择留在当前场景");
@@ -131,6 +168,33 @@ namespace TaiXuDaLu
             }
 
             return _currentScene;
+        }
+
+        private void SaveGame()
+        {
+            try
+            {
+                var saveData = new SaveData
+                {
+                    CurrentSceneId = _currentSceneId,
+                    Player = _player.GetSaveData()
+                };
+
+                SaveManager.Save(saveData);
+                _logger?.LogInfo($"游戏已保存到: {SaveManager.SavePath}");
+                Console.WriteLine();
+                Console.WriteLine("╔════════════════════════════════════╗");
+                Console.WriteLine("║           游戏已保存！              ║");
+                Console.WriteLine("╚════════════════════════════════════╝");
+                Console.WriteLine($"保存时间: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+                Console.WriteLine($"当前场景: {_currentScene.Name}");
+                Console.WriteLine($"角色等级: {_player.Level}");
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError($"保存游戏失败: {ex.Message}");
+                Console.WriteLine($"保存失败: {ex.Message}");
+            }
         }
 
         private void ApplyBuff(string stat, int value)
@@ -218,6 +282,8 @@ namespace TaiXuDaLu
         {
             Console.WriteLine($"════════════════════════════════════");
             Console.WriteLine($"角色: {_player.Name}");
+            Console.WriteLine($"等级: {_player.Level}");
+            Console.WriteLine($"经验: {_player.Experience}/{_player.ExperienceToNextLevel}");
             Console.WriteLine($"生命值: {_player.Health}/{_player.MaxHealth}");
             Console.WriteLine($"攻击力: {_player.Attack}");
             Console.WriteLine($"防御力: {_player.Defense}");

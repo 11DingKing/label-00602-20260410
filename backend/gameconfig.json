@@ -36,6 +36,10 @@
           "text": "查看周围",
           "action": "stay",
           "message": "你仔细观察四周，发现路边有一块古老的石碑。"
+        },
+        {
+          "text": "保存游戏",
+          "action": "save"
         }
       ]
     },
@@ -53,6 +57,10 @@
           "text": "寻找宝物",
           "action": "battle:forest_guard",
           "message": "你在寻找宝物时遇到了敌人！"
+        },
+        {
+          "text": "保存游戏",
+          "action": "save"
         }
       ]
     },
@@ -70,6 +78,10 @@
           "text": "探索神殿",
           "action": "buff:attack:10,defense:5",
           "message": "你在神殿中发现了一本古老的秘籍，获得了新的力量！"
+        },
+        {
+          "text": "保存游戏",
+          "action": "save"
         }
       ]
     },
@@ -78,6 +90,10 @@
       "name": "太虚之巅",
       "description": "你登上了太虚之巅，这里是太虚大路的终点，也是新的开始。",
       "options": [
+        {
+          "text": "保存游戏",
+          "action": "save"
+        },
         {
           "text": "结束游戏",
           "action": "end",
